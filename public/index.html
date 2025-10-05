@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI T-Shirt Design Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #6c757d;
+        }
+        .form-section {
+            margin-bottom: 30px;
+        }
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+        .progress-message {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .prompt-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .prompt-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+        .download-section {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            transition: all 0.3s;
+        }
+        .btn-success {
+            padding: 12px 30px;
+            font-weight: bold;
+        }
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+        .nav-link {
+            color: #667eea;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="bi bi-palette-fill"></i> AI T-Shirt Design Generator</h1>
+                <p>Generate SVG-style graphics with transparent backgrounds for t-shirt design programs</p>
+                <div class="mt-3">
+                    <a href="/gallery" class="nav-link d-inline-flex align-items-center">
+                        <i class="bi bi-grid-3x3-gap-fill me-2"></i> View Gallery
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Section -->
+            <div class="form-section">
+                <form id="generateForm">
+                    <div class="mb-3">
+                        <label for="theme" class="form-label fw-bold">
+                            <i class="bi bi-lightbulb-fill text-warning"></i> Design Theme
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="theme" 
+                               name="theme" 
+                               placeholder="e.g., Retro Gaming, Ocean Wildlife, Space Exploration..."
+                               required>
+                        <div class="form-text">Enter a creative theme for your t-shirt designs</div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" 
+                               class="form-check-input" 
+                               id="generateVariations" 
+                               name="generateVariations">
+                        <label class="form-check-label" for="generateVariations">
+                            <strong>Generate Variations</strong> - Create diverse interpretations with different artistic styles
+                        </label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                            <i class="bi bi-stars"></i> Generate 10 Designs
+                        </button>
+                    </div>
+
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="bi bi-info-circle-fill"></i> 
+                        <strong>Note:</strong> Generation takes 2-5 minutes. All designs have transparent backgrounds ready for t-shirt design software. Rate limit: 1 request per 10 seconds.
+                    </div>
+                </form>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection">
+                <div class="progress-message" id="progressMessage">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm text-primary me-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div>
+                            <strong id="progressTitle">Initializing...</strong>
+                            <div id="progressDetail" class="text-muted small"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         id="progressBar"
+                         role="progressbar" 
+                         style="width: 0%"
+                         aria-valuenow="0" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">0%</div>
+                </div>
+
+                <div id="promptsContainer"></div>
+            </div>
+
+            <!-- Download Section -->
+            <div class="download-section" id="downloadSection">
+                <h3 class="mb-3">
+                    <i class="bi bi-check-circle-fill"></i> Designs Generated Successfully!
+                </h3>
+                <p class="mb-4">Your 10 SVG-style graphics with transparent backgrounds are ready for your t-shirt design program!</p>
+                <a href="#" id="downloadBtn" class="btn btn-success btn-lg">
+                    <i class="bi bi-download"></i> Download ZIP File
+                </a>
+                <button class="btn btn-light btn-lg ms-2" onclick="location.reload()">
+                    <i class="bi bi-arrow-counterclockwise"></i> Create Another
+                </button>
+            </div>
+
+            <!-- Error Section -->
+            <div class="alert alert-danger d-none" id="errorSection" role="alert">
+                <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Error</h5>
+                <p id="errorMessage"></p>
+                <hr>
+                <button class="btn btn-danger" onclick="location.reload()">
+                    <i class="bi bi-arrow-counterclockwise"></i> Try Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const form = document.getElementById('generateForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const progressSection = document.getElementById('progressSection');
+        const downloadSection = document.getElementById('downloadSection');
+        const errorSection = document.getElementById('errorSection');
+        const progressBar = document.getElementById('progressBar');
+        const progressTitle = document.getElementById('progressTitle');
+        const progressDetail = document.getElementById('progressDetail');
+        const promptsContainer = document.getElementById('promptsContainer');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const theme = document.getElementById('theme').value;
+            const generateVariations = document.getElementById('generateVariations').checked;
+
+            // Reset UI
+            progressSection.style.display = 'block';
+            downloadSection.style.display = 'none';
+            errorSection.classList.add('d-none');
+            promptsContainer.innerHTML = '';
+            generateBtn.disabled = true;
+            updateProgress(0, 'Starting generation...', '');
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ theme, generateVariations: generateVariations.toString() })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to start generation');
+                }
+
+                // Read Server-Sent Events
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = JSON.parse(line.slice(6));
+                            handleProgress(data);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+            }
+        });
+
+        function handleProgress(data) {
+            console.log('Progress:', data);
+
+            switch (data.status) {
+                case 'generating_prompts':
+                    updateProgress(5, 'Generating Prompts...', 'Using GPT-5 to create unique design concepts');
+                    break;
+
+                case 'prompts_generated':
+                    updateProgress(15, 'Prompts Generated!', `Created ${data.prompts.length} unique concepts`);
+                    displayPrompts(data.prompts);
+                    break;
+
+                case 'generating_image':
+                    const imageProgress = 15 + ((data.current / data.total) * 50);
+                    updateProgress(imageProgress, `Generating Images...`, `Creating image ${data.current} of ${data.total} with DALL-E 3`);
+                    break;
+
+                case 'saving':
+                    updateProgress(70, 'Saving Designs...', 'Organizing your designs on the server');
+                    break;
+
+                case 'downloading':
+                    const downloadProgress = 70 + ((data.current / data.total) * 25);
+                    updateProgress(downloadProgress, 'Downloading Images...', `Saving image ${data.current} of ${data.total}`);
+                    break;
+
+                case 'complete':
+                    updateProgress(100, 'Complete!', 'All designs generated successfully');
+                    showDownload(data.downloadUrl, data.batchId);
+                    break;
+
+                case 'error':
+                    showError(data.message);
+                    break;
+            }
+        }
+
+        function updateProgress(percent, title, detail) {
+            progressBar.style.width = percent + '%';
+            progressBar.setAttribute('aria-valuenow', percent);
+            progressBar.textContent = Math.round(percent) + '%';
+            progressTitle.textContent = title;
+            progressDetail.textContent = detail;
+        }
+
+        function displayPrompts(prompts) {
+            promptsContainer.innerHTML = `
+                <div class="prompt-list">
+                    <h6 class="mb-3"><i class="bi bi-list-ul"></i> Generated Prompts:</h6>
+                    ${prompts.map((prompt, i) => `
+                        <div class="prompt-item">
+                            <strong>${i + 1}.</strong> ${prompt}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showDownload(url, batchId) {
+            progressSection.style.display = 'none';
+            downloadSection.style.display = 'block';
+            downloadBtn.href = url;
+            generateBtn.disabled = false;
+        }
+
+        function showError(message) {
+            progressSection.style.display = 'none';
+            errorSection.classList.remove('d-none');
+            errorMessage.textContent = message;
+            generateBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
