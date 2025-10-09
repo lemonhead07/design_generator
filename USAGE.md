@@ -14,10 +14,15 @@
 
 3. **Generate designs:**
    - Enter a creative theme (e.g., "Vintage Motorcycles", "Tropical Paradise")
-   - Optionally check "Generate Variations" for diverse artistic styles
-   - Click "Generate 10 Designs"
-   - Wait 2-5 minutes for completion
+   - Optionally check **Generate Variations** for diverse artistic styles
+   - Pick your preferred models, image count, size, and quality in the dropdowns
+   - **(New!)** Search for **Visual Inspiration** to get AI-curated search queries and keywords
+   - **(New!)** Upload **Reference Images** to maintain character consistency (max 6 images)
+   - Click **Generate Designs**
+   - Watch real-time progress updates while prompts stream in
    - Download your ZIP file with transparent background graphics!
+
+**NEW:** See [REFERENCE_GUIDE.md](./REFERENCE_GUIDE.md) for detailed documentation on visual inspiration and reference uploads.
 
 ## 🔲 Transparent Background Graphics
 
@@ -60,20 +65,25 @@ The app uses **GPT-5** to create 10 unique, detailed prompts based on your theme
 - More creative range and experimentation
 
 ### 🖼️ Image Generation
-- Uses **GPT-image-1** (OpenAI's latest multimodal image generation model via Chat Completions API)
-- **Fallback:** Automatically uses DALL-E 3 if GPT-image-1 is unavailable
-- **Size:** 1024x1792 pixels (portrait orientation, perfect for t-shirts)
-- **Quality:** HD (highest available quality)
+- Uses **GPT-image-1** (OpenAI's latest image model via the Images API)
+- Supports both temporary URLs and base64 payloads; the server persists either form automatically
+- **Size:** configurable via the UI (1024x1024, 1024x1536, 1536x1024, or auto)
+- **Quality:** choose from `low`, `medium`, `high`, or `auto`
 - **Background:** TRANSPARENT - ready for t-shirt design programs
 - **Style:** SVG-style vector aesthetic, clean and professional
 - Professional, print-ready graphics for apparel
 
 ### 📦 Batch Management
 Each generation creates a batch containing:
-- 10 high-quality PNG images
-- `metadata.json` - Full generation details
+- All generated PNG images (based on your selected count)
+- `metadata.json` - Full generation and settings details
 - `prompts.txt` - Original and revised prompts for each design
 - All packaged in a downloadable ZIP file
+
+### 📈 Stats Dashboard
+- Visit `/stats` or click **View Stats** from the generator
+- Review model choices, timing telemetry, images per batch, and average generation speeds
+- Exportable JSON via `/api/stats?limit=50` for deeper analysis
 
 ### 🔒 Rate Limiting
 - **1 request per 10 seconds** from localhost
@@ -86,13 +96,14 @@ Each generation creates a batch containing:
 design_generator/
 ├── server.js                 # Express server with API endpoints
 ├── services/
-│   └── openai.service.js    # GPT-4 & DALL-E 3 integration
+│   └── openai.service.js    # GPT-5 & GPT-image-1 integration
 ├── utils/
 │   ├── fileManager.js       # Batch organization & storage
 │   └── zipUtil.js           # ZIP file creation
 ├── public/
-│   ├── index.html           # Main generation interface
-│   └── gallery.html         # View all batches
+│   ├── index.html           # Main generation interface with live progress
+│   ├── gallery.html         # View all batches
+│   └── stats.html           # Generation stats dashboard
 ├── generated/               # Saved design batches
 │   └── [batch-id]/
 │       ├── design_01.png
@@ -140,6 +151,13 @@ GET /api/download/:batchId
 # Downloads ZIP file of the batch
 ```
 
+### Stats History
+```bash
+GET /api/stats?limit=100
+
+# Returns JSON array of recent generation telemetry (most recent first)
+```
+
 ## Configuration (.env)
 
 ```env
@@ -147,8 +165,9 @@ GET /api/download/:batchId
 OPENAI_API_KEY=your_key_here
 
 # Model Configuration
-GPT_MODEL=gpt-4-turbo-preview      # For prompt generation
-DALLE_MODEL=dall-e-3                # For image generation
+GPT_MODEL=gpt-5                     # For prompt generation
+IMAGE_MODEL=gpt-image-1             # For image generation
+# IMAGE_RESPONSE_FORMAT=b64_json    # Optional: request base64 payloads instead of URLs
 
 # Server Settings
 PORT=3000
@@ -156,8 +175,19 @@ NODE_ENV=development
 
 # Image Settings
 IMAGES_PER_THEME=10                 # Number of designs per batch
-IMAGE_SIZE=1024x1792                # Portrait orientation
-IMAGE_QUALITY=hd                    # 'standard' or 'hd'
+IMAGE_SIZE=1024x1536                # Supported: 1024x1024, 1024x1536, 1536x1024, auto
+IMAGE_QUALITY=high                  # 'low', 'medium', 'high', or 'auto'
+
+# Additional knobs
+# RATE_LIMIT_WINDOW_MS=10000        # Duration of rate limit window (milliseconds)
+# RATE_LIMIT_MAX_REQUESTS=1         # Requests allowed per window to /api/generate
+# TEXT_MODEL_OPTIONS=gpt-5-mini,gpt-5,gpt-4.1
+# IMAGE_MODEL_OPTIONS=gpt-image-1-mini,gpt-image-1,dall-e-3
+# IMAGES_PER_THEME_OPTIONS=5,8,10,12,20
+# IMAGE_SIZE_OPTIONS=1024x1024,1024x1536,1536x1024,auto
+# IMAGE_QUALITY_OPTIONS=low,medium,high,auto
+# ENABLE_CONTEXT_RESEARCH=true
+# CONTEXT_MODEL=gpt-5-mini
 
 # Rate Limiting
 RATE_LIMIT_WINDOW_MS=10000          # 10 seconds
@@ -211,11 +241,11 @@ RATE_LIMIT_MAX_REQUESTS=1           # 1 request per window
 
 ## Cost Considerations
 
-### Approximate Costs (as of 2024)
-Per batch of 10 designs:
-- **GPT-4 Turbo:** ~$0.02-0.05 (prompt generation)
-- **DALL-E 3 HD (1024x1792):** ~$1.20 ($0.12 per image × 10)
-- **Total per batch:** ~$1.22-1.25
+### Approximate Costs (as of 2025)
+Per batch of 10 designs (verify against the latest OpenAI pricing):
+- **GPT-5:** typically in the $0.03-$0.06 range for prompt generation
+- **GPT-image-1 HD (1024x1792):** roughly $0.12 per image
+- **Total per batch:** ~$1.23-$1.26
 
 **Daily usage example:**
 - 10 batches = 100 designs = ~$12-13

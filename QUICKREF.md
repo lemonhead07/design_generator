@@ -50,10 +50,11 @@ npm start
 OPENAI_API_KEY=sk-...           # Required
 GPT_MODEL=gpt-5                 # GPT-5 for prompt generation
 IMAGE_MODEL=gpt-image-1         # Image generation model
+IMAGE_RESPONSE_FORMAT=...       # Optional: set to b64_json for base64 payloads
 PORT=3000                        # Server port
 IMAGES_PER_THEME=10             # Designs per batch
-IMAGE_SIZE=1024x1792            # Image dimensions
-IMAGE_QUALITY=hd                # 'hd' or 'standard'
+IMAGE_SIZE=1024x1536            # Use 1024x1024, 1024x1536, 1536x1024, or auto
+IMAGE_QUALITY=high              # 'low', 'medium', 'high', or 'auto'
 RATE_LIMIT_WINDOW_MS=10000      # Rate limit window
 RATE_LIMIT_MAX_REQUESTS=1       # Max requests per window
 ```
@@ -106,11 +107,11 @@ design_generator/
 - **Image Generation:** ~15-20 seconds per image
 - **Total for 10 images:** ~2-5 minutes
 
-## Cost per Batch
+## Cost per Batch (estimate)
 
-- **GPT-4 Turbo:** ~$0.02-0.05
-- **DALL-E 3 HD:** ~$1.20
-- **Total:** ~$1.22-1.25 per 10 designs
+- **GPT-5 prompts:** ~$0.03-0.06
+- **GPT-image-1 HD:** ~$1.20
+- **Total:** ~$1.23-1.26 per 10 designs
 
 ## Rate Limits
 

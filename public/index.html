@@ -99,6 +99,12 @@
         .nav-link:hover {
             color: #764ba2;
         }
+        #contextContainer {
+            display: none;
+        }
+        #modelSummary {
+            color: #495057;
+        }
     </style>
 </head>
 <body>
@@ -111,6 +117,10 @@
                 <div class="mt-3">
                     <a href="/gallery" class="nav-link d-inline-flex align-items-center">
                         <i class="bi bi-grid-3x3-gap-fill me-2"></i> View Gallery
+                    </a>
+                    <span class="mx-1 text-muted">·</span>
+                    <a href="/stats" class="nav-link d-inline-flex align-items-center">
+                        <i class="bi bi-graph-up-arrow me-2"></i> View Stats
                     </a>
                 </div>
             </div>
@@ -141,9 +151,114 @@
                         </label>
                     </div>
 
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="textModelSelect" class="form-label fw-bold">
+                                <i class="bi bi-cpu text-primary"></i> Prompt Model
+                            </label>
+                            <select class="form-select" id="textModelSelect" name="textModel"></select>
+                            <div class="form-text">Model used for generating text prompts</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="imageModelSelect" class="form-label fw-bold">
+                                <i class="bi bi-image-alt text-primary"></i> Image Model
+                            </label>
+                            <select class="form-select" id="imageModelSelect" name="imageModel"></select>
+                            <div class="form-text">Model used for creating graphics</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="imagesPerThemeSelect" class="form-label fw-bold">
+                                <i class="bi bi-collection text-primary"></i> Images Per Theme
+                            </label>
+                            <select class="form-select" id="imagesPerThemeSelect" name="imagesPerTheme"></select>
+                            <div class="form-text">How many designs to create in one batch</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="imageSizeSelect" class="form-label fw-bold">
+                                <i class="bi bi-aspect-ratio text-primary"></i> Image Size
+                            </label>
+                            <select class="form-select" id="imageSizeSelect" name="imageSize"></select>
+                            <div class="form-text">Resolution of the generated artwork</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="imageQualitySelect" class="form-label fw-bold">
+                                <i class="bi bi-stars text-primary"></i> Image Quality
+                            </label>
+                            <select class="form-select" id="imageQualitySelect" name="imageQuality"></select>
+                            <div class="form-text">Higher quality costs more tokens</div>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="enableContextResearch">
+                        <label class="form-check-label" for="enableContextResearch">
+                            <strong>Enrich with context research</strong> - Let GPT fetch extra style inspiration before generating prompts
+                        </label>
+                    </div>
+
+                    <!-- Visual Inspiration Search Section -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong><i class="bi bi-search"></i> Visual Inspiration Search</strong>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="toggleInspirationBtn">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body collapse" id="inspirationSection">
+                            <p class="small text-muted mb-3">
+                                Get AI-generated search queries, framing ideas, and visual cues to inspire your prompts.
+                            </p>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="searchInspirationBtn">
+                                <i class="bi bi-stars"></i> Search for Inspiration
+                            </button>
+                            <div id="inspirationResults" class="mt-3 d-none"></div>
+                        </div>
+                    </div>
+
+                    <!-- Reference Image Upload Section -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong><i class="bi bi-images"></i> Reference Images</strong>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="toggleReferenceBtn">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body collapse" id="referenceSection">
+                            <p class="small text-muted mb-3">
+                                Upload reference images to maintain character consistency and extract style cues across your designs.
+                            </p>
+                            <div class="mb-3">
+                                <label for="referenceUpload" class="form-label">Upload Images (max 6, PNG/JPG/WEBP)</label>
+                                <input type="file" class="form-control" id="referenceUpload" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" multiple>
+                                <div class="form-text">Each image will be analyzed for characters, styles, and composition.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="manualReferenceNotes" class="form-label">Manual Continuity Notes (Optional)</label>
+                                <textarea class="form-control" id="manualReferenceNotes" rows="2" placeholder="e.g., Keep the robot character with blue eyes, maintain retro sci-fi aesthetic..."></textarea>
+                                <div class="form-text">Add specific instructions for character or theme consistency.</div>
+                            </div>
+                            <button type="button" class="btn btn-outline-success btn-sm" id="analyzeReferencesBtn" disabled>
+                                <i class="bi bi-cpu"></i> Analyze References
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm ms-2 d-none" id="clearReferencesBtn">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </button>
+                            <div id="referenceResults" class="mt-3 d-none"></div>
+                        </div>
+                    </div>
+
+                    <div id="modelSummary" class="small text-muted mb-3"></div>
+
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
-                            <i class="bi bi-stars"></i> Generate 10 Designs
+                            <i class="bi bi-stars"></i> <span id="generateBtnLabel">Generate 10 Designs</span>
                         </button>
                     </div>
 
@@ -156,6 +271,10 @@
 
             <!-- Progress Section -->
             <div class="progress-section" id="progressSection">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div id="timerDisplay" class="badge text-bg-light text-uppercase fw-semibold">00:00</div>
+                    <div id="progressMeta" class="text-muted small text-end"></div>
+                </div>
                 <div class="progress-message" id="progressMessage">
                     <div class="d-flex align-items-center">
                         <div class="spinner-border spinner-border-sm text-primary me-3" role="status">
@@ -178,7 +297,30 @@
                          aria-valuemax="100">0%</div>
                 </div>
 
+                <div id="promptStreamContainer" class="d-none">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-light fw-semibold">
+                            Streaming Prompt Output
+                        </div>
+                        <div class="card-body" style="max-height: 260px; overflow-y: auto; background-color: #f8f9fa;">
+                            <pre id="promptStream" class="mb-0 small text-wrap"></pre>
+                        </div>
+                    </div>
+                </div>
+
                 <div id="promptsContainer"></div>
+                <div id="imageStatsContainer" class="mt-3 d-none">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-light fw-semibold d-flex justify-content-between">
+                            Image Progress
+                            <span id="imageProgressCounter" class="text-muted small"></span>
+                        </div>
+                        <div class="card-body" style="max-height: 260px; overflow-y: auto;">
+                            <div id="imageStatsList" class="small"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="contextContainer" class="mt-3"></div>
             </div>
 
             <!-- Download Section -->
@@ -186,7 +328,8 @@
                 <h3 class="mb-3">
                     <i class="bi bi-check-circle-fill"></i> Designs Generated Successfully!
                 </h3>
-                <p class="mb-4">Your 10 SVG-style graphics with transparent backgrounds are ready for your t-shirt design program!</p>
+                <p class="mb-4" id="downloadHeadline">Your designs are ready for your t-shirt design program!</p>
+                <p class="mb-4 small" id="generationSummary"></p>
                 <a href="#" id="downloadBtn" class="btn btn-success btn-lg">
                     <i class="bi bi-download"></i> Download ZIP File
                 </a>
@@ -209,142 +352,993 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const form = document.getElementById('generateForm');
-        const generateBtn = document.getElementById('generateBtn');
-        const progressSection = document.getElementById('progressSection');
-        const downloadSection = document.getElementById('downloadSection');
-        const errorSection = document.getElementById('errorSection');
-        const progressBar = document.getElementById('progressBar');
-        const progressTitle = document.getElementById('progressTitle');
-        const progressDetail = document.getElementById('progressDetail');
-        const promptsContainer = document.getElementById('promptsContainer');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const errorMessage = document.getElementById('errorMessage');
+        (() => {
+            const elements = {
+                form: document.getElementById('generateForm'),
+                generateBtn: document.getElementById('generateBtn'),
+                generateBtnLabel: document.getElementById('generateBtnLabel'),
+                themeInput: document.getElementById('theme'),
+                generateVariationsToggle: document.getElementById('generateVariations'),
+                textModelSelect: document.getElementById('textModelSelect'),
+                imageModelSelect: document.getElementById('imageModelSelect'),
+                imagesPerThemeSelect: document.getElementById('imagesPerThemeSelect'),
+                imageSizeSelect: document.getElementById('imageSizeSelect'),
+                imageQualitySelect: document.getElementById('imageQualitySelect'),
+                enableContextResearchToggle: document.getElementById('enableContextResearch'),
+                modelSummary: document.getElementById('modelSummary'),
+                progressSection: document.getElementById('progressSection'),
+                progressBar: document.getElementById('progressBar'),
+                progressTitle: document.getElementById('progressTitle'),
+                progressDetail: document.getElementById('progressDetail'),
+                progressMeta: document.getElementById('progressMeta'),
+                timerDisplay: document.getElementById('timerDisplay'),
+                promptsContainer: document.getElementById('promptsContainer'),
+                contextContainer: document.getElementById('contextContainer'),
+                promptStreamContainer: document.getElementById('promptStreamContainer'),
+                promptStream: document.getElementById('promptStream'),
+                imageStatsContainer: document.getElementById('imageStatsContainer'),
+                imageStatsList: document.getElementById('imageStatsList'),
+                imageProgressCounter: document.getElementById('imageProgressCounter'),
+                downloadSection: document.getElementById('downloadSection'),
+                downloadBtn: document.getElementById('downloadBtn'),
+                downloadHeadline: document.getElementById('downloadHeadline'),
+                generationSummary: document.getElementById('generationSummary'),
+                errorSection: document.getElementById('errorSection'),
+                errorMessage: document.getElementById('errorMessage'),
+                toggleInspirationBtn: document.getElementById('toggleInspirationBtn'),
+                inspirationSection: document.getElementById('inspirationSection'),
+                searchInspirationBtn: document.getElementById('searchInspirationBtn'),
+                inspirationResults: document.getElementById('inspirationResults'),
+                toggleReferenceBtn: document.getElementById('toggleReferenceBtn'),
+                referenceSection: document.getElementById('referenceSection'),
+                referenceUpload: document.getElementById('referenceUpload'),
+                manualReferenceNotes: document.getElementById('manualReferenceNotes'),
+                analyzeReferencesBtn: document.getElementById('analyzeReferencesBtn'),
+                clearReferencesBtn: document.getElementById('clearReferencesBtn'),
+                referenceResults: document.getElementById('referenceResults')
+            };
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+            const state = {
+                configDefaults: {
+                    textModel: 'gpt-5',
+                    imageModel: 'gpt-image-1',
+                    imagesPerTheme: 10,
+                    imageSize: '1024x1536',
+                    imageQuality: 'high',
+                    enableContextResearch: false,
+                    styleContextSuggestionCount: 0
+                },
+                configOptions: {
+                    textModels: [],
+                    imageModels: [],
+                    imagesPerTheme: [],
+                    imageSizes: [],
+                    imageQualities: [],
+                    styleLibrary: []
+                },
+                currentRunConfig: {
+                    theme: '',
+                    generateVariations: false,
+                    textModel: 'gpt-5',
+                    imageModel: 'gpt-image-1',
+                    imagesPerTheme: 10,
+                    imageSize: '1024x1536',
+                    imageQuality: 'high',
+                    enableContextResearch: false
+                },
+                promptStreamBuffer: '',
+                imageStatItems: new Map(),
+                totalImagesExpected: 0,
+                completedImages: 0,
+                timerInterval: null,
+                runStartedAt: null,
+                runActive: false,
+                readerBuffer: '',
+                visualInspiration: null,
+                referenceSetId: null,
+                uploadedFiles: []
+            };
 
-            const theme = document.getElementById('theme').value;
-            const generateVariations = document.getElementById('generateVariations').checked;
+            document.addEventListener('DOMContentLoaded', () => {
+                wireEventHandlers();
+                initializeConfig();
+                updateGenerateButtonLabel();
+                updateModelSummary();
+            });
 
-            // Reset UI
-            progressSection.style.display = 'block';
-            downloadSection.style.display = 'none';
-            errorSection.classList.add('d-none');
-            promptsContainer.innerHTML = '';
-            generateBtn.disabled = true;
-            updateProgress(0, 'Starting generation...', '');
-
-            try {
-                const response = await fetch('/api/generate', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ theme, generateVariations: generateVariations.toString() })
+            function wireEventHandlers() {
+                elements.textModelSelect.addEventListener('change', () => {
+                    updateModelSummary();
                 });
 
-                if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.error || 'Failed to start generation');
+                elements.imageModelSelect.addEventListener('change', () => {
+                    updateModelSummary();
+                });
+
+                elements.enableContextResearchToggle.addEventListener('change', () => {
+                    updateModelSummary();
+                });
+
+                elements.imagesPerThemeSelect.addEventListener('change', () => {
+                    updateGenerateButtonLabel();
+                    updateModelSummary();
+                });
+
+                elements.imageSizeSelect.addEventListener('change', updateModelSummary);
+                elements.imageQualitySelect.addEventListener('change', updateModelSummary);
+
+                elements.toggleInspirationBtn.addEventListener('click', () => {
+                    const section = new bootstrap.Collapse(elements.inspirationSection, { toggle: true });
+                });
+
+                elements.toggleReferenceBtn.addEventListener('click', () => {
+                    const section = new bootstrap.Collapse(elements.referenceSection, { toggle: true });
+                });
+
+                elements.searchInspirationBtn.addEventListener('click', handleInspirationSearch);
+
+                elements.referenceUpload.addEventListener('change', () => {
+                    const hasFiles = elements.referenceUpload.files.length > 0;
+                    elements.analyzeReferencesBtn.disabled = !hasFiles;
+                    if (hasFiles) {
+                        state.uploadedFiles = Array.from(elements.referenceUpload.files);
+                    }
+                });
+
+                elements.analyzeReferencesBtn.addEventListener('click', handleReferenceAnalysis);
+                elements.clearReferencesBtn.addEventListener('click', clearReferences);
+
+                elements.form.addEventListener('submit', handleGenerate);
+            }
+
+            function populateSelect(selectElement, options, defaultValue) {
+                const normalizedOptions = Array.from(new Set(options.map(value => String(value).trim()).filter(Boolean)));
+                const normalizedDefault = String(defaultValue);
+                if (!normalizedOptions.includes(normalizedDefault)) {
+                    normalizedOptions.unshift(normalizedDefault);
                 }
 
-                // Read Server-Sent Events
-                const reader = response.body.getReader();
+                selectElement.innerHTML = '';
+                normalizedOptions.forEach(option => {
+                    const opt = document.createElement('option');
+                    opt.value = option;
+                    opt.textContent = option;
+                    if (option === normalizedDefault) {
+                        opt.selected = true;
+                    }
+                    selectElement.appendChild(opt);
+                });
+            }
+
+            async function initializeConfig() {
+                try {
+                    const response = await fetch('/api/config');
+                    if (!response.ok) {
+                        throw new Error('Failed to load config');
+                    }
+
+                    const data = await response.json();
+
+                    if (data.defaults) {
+                        state.configDefaults.textModel = data.defaults.textModel || state.configDefaults.textModel;
+                        state.configDefaults.imageModel = data.defaults.imageModel || state.configDefaults.imageModel;
+                        state.configDefaults.imagesPerTheme = Number.isFinite(data.defaults.imagesPerTheme)
+                            ? data.defaults.imagesPerTheme
+                            : state.configDefaults.imagesPerTheme;
+                        state.configDefaults.imageSize = data.defaults.imageSize || state.configDefaults.imageSize;
+                        state.configDefaults.imageQuality = data.defaults.imageQuality || state.configDefaults.imageQuality;
+                        state.configDefaults.enableContextResearch = Boolean(data.defaults.enableContextResearch);
+                        if (Number.isFinite(data.defaults.styleContextSuggestionCount)) {
+                            state.configDefaults.styleContextSuggestionCount = data.defaults.styleContextSuggestionCount;
+                        }
+                    }
+
+                    if (data.options) {
+                        if (Array.isArray(data.options.textModels) && data.options.textModels.length) {
+                            state.configOptions.textModels = data.options.textModels.map(String);
+                        }
+                        if (Array.isArray(data.options.imageModels) && data.options.imageModels.length) {
+                            state.configOptions.imageModels = data.options.imageModels.map(String);
+                        }
+                        if (Array.isArray(data.options.imagesPerTheme) && data.options.imagesPerTheme.length) {
+                            state.configOptions.imagesPerTheme = data.options.imagesPerTheme.map(String);
+                        }
+                        if (Array.isArray(data.options.imageSizes) && data.options.imageSizes.length) {
+                            state.configOptions.imageSizes = data.options.imageSizes.map(String);
+                        }
+                        if (Array.isArray(data.options.imageQualities) && data.options.imageQualities.length) {
+                            state.configOptions.imageQualities = data.options.imageQualities.map(String);
+                        }
+                        if (Array.isArray(data.options.styleLibrary)) {
+                            state.configOptions.styleLibrary = data.options.styleLibrary.map(String);
+                        }
+                    }
+                } catch (error) {
+                    console.warn('Falling back to default config.', error);
+                } finally {
+                    if (!state.configOptions.textModels.length) {
+                        state.configOptions.textModels = Array.from(new Set([
+                            state.configDefaults.textModel,
+                            'gpt-5',
+                            'gpt-5-mini'
+                        ].filter(Boolean)));
+                    }
+
+                    if (!state.configOptions.imageModels.length) {
+                        state.configOptions.imageModels = Array.from(new Set([
+                            state.configDefaults.imageModel,
+                            'gpt-image-1',
+                            'gpt-image-1-mini',
+                            'dall-e-3'
+                        ].filter(Boolean)));
+                    }
+
+                    if (!state.configOptions.imagesPerTheme.length) {
+                        state.configOptions.imagesPerTheme = ['5', '8', '10', '12', '15'];
+                    }
+
+                    if (!state.configOptions.imageSizes.length) {
+                        state.configOptions.imageSizes = ['1024x1536', '1024x1024', '1536x1024', 'auto'];
+                    }
+
+                    if (!state.configOptions.imageQualities.length) {
+                        state.configOptions.imageQualities = ['low', 'medium', 'high', 'auto'];
+                    }
+
+                    populateSelect(elements.textModelSelect, state.configOptions.textModels, state.configDefaults.textModel);
+                    populateSelect(elements.imageModelSelect, state.configOptions.imageModels, state.configDefaults.imageModel);
+                    populateSelect(elements.imagesPerThemeSelect, state.configOptions.imagesPerTheme, state.configDefaults.imagesPerTheme);
+                    populateSelect(elements.imageSizeSelect, state.configOptions.imageSizes, state.configDefaults.imageSize);
+                    populateSelect(elements.imageQualitySelect, state.configOptions.imageQualities, state.configDefaults.imageQuality);
+
+                    elements.enableContextResearchToggle.checked = state.configDefaults.enableContextResearch;
+
+                    state.currentRunConfig.textModel = elements.textModelSelect.value;
+                    state.currentRunConfig.imageModel = elements.imageModelSelect.value;
+                    state.currentRunConfig.imagesPerTheme = parseInt(elements.imagesPerThemeSelect.value, 10) || state.configDefaults.imagesPerTheme;
+                    state.currentRunConfig.imageSize = elements.imageSizeSelect.value || state.configDefaults.imageSize;
+                    state.currentRunConfig.imageQuality = elements.imageQualitySelect.value || state.configDefaults.imageQuality;
+                    state.currentRunConfig.enableContextResearch = elements.enableContextResearchToggle.checked;
+
+                    updateGenerateButtonLabel();
+                    updateModelSummary();
+                }
+            }
+
+            async function handleInspirationSearch() {
+                const theme = elements.themeInput.value.trim();
+                if (!theme) {
+                    alert('Please enter a theme first');
+                    elements.themeInput.focus();
+                    return;
+                }
+
+                elements.searchInspirationBtn.disabled = true;
+                elements.searchInspirationBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Searching...';
+
+                try {
+                    const response = await fetch('/api/inspiration/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ theme })
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Inspiration search failed');
+                    }
+
+                    const data = await response.json();
+                    state.visualInspiration = data;
+                    displayInspirationResults(data);
+
+                } catch (error) {
+                    console.error('Inspiration search error:', error);
+                    alert(`Failed to search for inspiration: ${error.message}`);
+                } finally {
+                    elements.searchInspirationBtn.disabled = false;
+                    elements.searchInspirationBtn.innerHTML = '<i class="bi bi-stars"></i> Search for Inspiration';
+                }
+            }
+
+            function displayInspirationResults(data) {
+                if (!data || !data.inspiration) {
+                    return;
+                }
+
+                const inspiration = data.inspiration;
+                let html = '<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i><strong>Inspiration Found!</strong></div>';
+
+                if (inspiration.boardSummary) {
+                    html += `<p class="small"><strong>Summary:</strong> ${escapeHtml(inspiration.boardSummary)}</p>`;
+                }
+
+                if (Array.isArray(inspiration.searchQueries) && inspiration.searchQueries.length) {
+                    html += '<div class="mb-2"><strong class="small">Search Queries:</strong><ul class="small mb-0">';
+                    inspiration.searchQueries.forEach(item => {
+                        const query = typeof item === 'string' ? item : item.query;
+                        const rationale = typeof item === 'object' && item.rationale ? ` - ${item.rationale}` : '';
+                        html += `<li>${escapeHtml(query)}${escapeHtml(rationale)}</li>`;
+                    });
+                    html += '</ul></div>';
+                }
+
+                if (Array.isArray(inspiration.keywords) && inspiration.keywords.length) {
+                    html += `<div class="mb-2"><strong class="small">Keywords:</strong> <span class="small">${inspiration.keywords.map(k => escapeHtml(k)).join(', ')}</span></div>`;
+                }
+
+                elements.inspirationResults.innerHTML = html;
+                elements.inspirationResults.classList.remove('d-none');
+            }
+
+            async function handleReferenceAnalysis() {
+                if (!state.uploadedFiles.length) {
+                    return;
+                }
+
+                elements.analyzeReferencesBtn.disabled = true;
+                elements.analyzeReferencesBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Analyzing...';
+
+                try {
+                    const formData = new FormData();
+                    formData.append('theme', elements.themeInput.value.trim());
+                    
+                    state.uploadedFiles.forEach(file => {
+                        formData.append('images', file);
+                    });
+
+                    const response = await fetch('/api/references', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Reference analysis failed');
+                    }
+
+                    const data = await response.json();
+                    state.referenceSetId = data.referenceSetId;
+                    displayReferenceResults(data);
+
+                } catch (error) {
+                    console.error('Reference analysis error:', error);
+                    alert(`Failed to analyze references: ${error.message}`);
+                } finally {
+                    elements.analyzeReferencesBtn.disabled = false;
+                    elements.analyzeReferencesBtn.innerHTML = '<i class="bi bi-cpu"></i> Analyze References';
+                }
+            }
+
+            function displayReferenceResults(data) {
+                if (!data) return;
+
+                let html = '<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i><strong>References Analyzed!</strong></div>';
+
+                if (data.combinedInsights) {
+                    const insights = data.combinedInsights;
+
+                    if (insights.boardSummary) {
+                        html += `<p class="small"><strong>Summary:</strong> ${escapeHtml(insights.boardSummary)}</p>`;
+                    }
+
+                    if (Array.isArray(insights.recurringCharacters) && insights.recurringCharacters.length) {
+                        html += `<div class="mb-2"><strong class="small">Recurring Characters:</strong> <span class="small">${insights.recurringCharacters.map(c => escapeHtml(c)).join(', ')}</span></div>`;
+                    }
+
+                    if (Array.isArray(insights.styleDirectives) && insights.styleDirectives.length) {
+                        html += '<div class="mb-2"><strong class="small">Style Directives:</strong><ul class="small mb-0">';
+                        insights.styleDirectives.forEach(directive => {
+                            html += `<li>${escapeHtml(directive)}</li>`;
+                        });
+                        html += '</ul></div>';
+                    }
+                }
+
+                if (Array.isArray(data.images) && data.images.length) {
+                    html += `<div class="mb-2"><strong class="small">Analyzed ${data.images.length} image(s)</strong></div>`;
+                    html += '<div class="row g-2">';
+                    data.images.slice(0, 6).forEach(image => {
+                        html += `
+                            <div class="col-4">
+                                <img src="${escapeHtml(image.previewUrl)}" class="img-fluid rounded" alt="Reference ${image.index}" style="max-height: 100px; object-fit: cover;">
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+
+                elements.referenceResults.innerHTML = html;
+                elements.referenceResults.classList.remove('d-none');
+                elements.clearReferencesBtn.classList.remove('d-none');
+            }
+
+            function clearReferences() {
+                state.referenceSetId = null;
+                state.uploadedFiles = [];
+                elements.referenceUpload.value = '';
+                elements.referenceResults.innerHTML = '';
+                elements.referenceResults.classList.add('d-none');
+                elements.clearReferencesBtn.classList.add('d-none');
+                elements.analyzeReferencesBtn.disabled = true;
+            }
+
+            async function handleGenerate(event) {
+                event.preventDefault();
+                if (state.runActive) {
+                    return;
+                }
+
+                const theme = elements.themeInput.value.trim();
+                if (!theme) {
+                    elements.themeInput.focus();
+                    return;
+                }
+
+                const generateVariations = elements.generateVariationsToggle.checked;
+
+                state.currentRunConfig = {
+                    theme,
+                    generateVariations,
+                    textModel: elements.textModelSelect.value || state.configDefaults.textModel,
+                    imageModel: elements.imageModelSelect.value || state.configDefaults.imageModel,
+                    imagesPerTheme: parseInt(elements.imagesPerThemeSelect.value, 10) || state.configDefaults.imagesPerTheme,
+                    imageSize: elements.imageSizeSelect.value || state.configDefaults.imageSize,
+                    imageQuality: elements.imageQualitySelect.value || state.configDefaults.imageQuality,
+                    enableContextResearch: elements.enableContextResearchToggle.checked
+                };
+
+                resetRunState();
+                setGeneratingState(true);
+                state.runActive = true;
+                state.totalImagesExpected = state.currentRunConfig.imagesPerTheme;
+                updateProgressMeta();
+                startTimer();
+                updateProgress(2, 'Contacting OpenAI…', 'Preparing your generation request');
+
+                try {
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            theme: state.currentRunConfig.theme,
+                            generateVariations: String(generateVariations),
+                            textModel: state.currentRunConfig.textModel,
+                            imageModel: state.currentRunConfig.imageModel,
+                            contextModel: state.currentRunConfig.textModel,
+                            imagesPerTheme: state.currentRunConfig.imagesPerTheme,
+                            imageSize: state.currentRunConfig.imageSize,
+                            imageQuality: state.currentRunConfig.imageQuality,
+                            enableContextResearch: String(state.currentRunConfig.enableContextResearch),
+                            visualInspiration: state.visualInspiration ? JSON.stringify(state.visualInspiration) : undefined,
+                            referenceSetId: state.referenceSetId || undefined,
+                            manualReferenceNotes: elements.manualReferenceNotes.value.trim() || undefined
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const error = await safeJson(response);
+                        throw new Error(error?.error || 'Failed to start generation');
+                    }
+
+                    if (!response.body) {
+                        throw new Error('No response body received');
+                    }
+
+                    await readEventStream(response.body);
+
+                    if (state.runActive) {
+                        showError('Generation ended unexpectedly.');
+                    }
+                } catch (error) {
+                    console.error('Generation error:', error);
+                    showError(error.message || 'Generation failed');
+                } finally {
+                    state.readerBuffer = '';
+                }
+            }
+
+            async function readEventStream(body) {
+                const reader = body.getReader();
                 const decoder = new TextDecoder();
 
                 while (true) {
                     const { value, done } = await reader.read();
-                    if (done) break;
+                    if (done) {
+                        break;
+                    }
 
-                    const chunk = decoder.decode(value);
-                    const lines = chunk.split('\n');
+                    state.readerBuffer += decoder.decode(value, { stream: true });
 
-                    for (const line of lines) {
-                        if (line.startsWith('data: ')) {
-                            const data = JSON.parse(line.slice(6));
-                            handleProgress(data);
-                        }
+                    let eventSeparatorIndex;
+                    while ((eventSeparatorIndex = state.readerBuffer.indexOf('\n\n')) !== -1) {
+                        const rawEvent = state.readerBuffer.slice(0, eventSeparatorIndex);
+                        state.readerBuffer = state.readerBuffer.slice(eventSeparatorIndex + 2);
+                        processSseEvent(rawEvent);
                     }
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                showError(error.message);
+
+                if (state.readerBuffer.trim()) {
+                    processSseEvent(state.readerBuffer);
+                    state.readerBuffer = '';
+                }
             }
-        });
 
-        function handleProgress(data) {
-            console.log('Progress:', data);
+            function processSseEvent(rawEvent) {
+                const dataLines = rawEvent
+                    .split('\n')
+                    .filter(line => line.startsWith('data:'))
+                    .map(line => line.slice(5).trimStart());
 
-            switch (data.status) {
-                case 'generating_prompts':
-                    updateProgress(5, 'Generating Prompts...', 'Using GPT-5 to create unique design concepts');
-                    break;
+                if (!dataLines.length) {
+                    return;
+                }
 
-                case 'prompts_generated':
-                    updateProgress(15, 'Prompts Generated!', `Created ${data.prompts.length} unique concepts`);
-                    displayPrompts(data.prompts);
-                    break;
-
-                case 'generating_image':
-                    const imageProgress = 15 + ((data.current / data.total) * 50);
-                    updateProgress(imageProgress, `Generating Images...`, `Creating image ${data.current} of ${data.total} with DALL-E 3`);
-                    break;
-
-                case 'saving':
-                    updateProgress(70, 'Saving Designs...', 'Organizing your designs on the server');
-                    break;
-
-                case 'downloading':
-                    const downloadProgress = 70 + ((data.current / data.total) * 25);
-                    updateProgress(downloadProgress, 'Downloading Images...', `Saving image ${data.current} of ${data.total}`);
-                    break;
-
-                case 'complete':
-                    updateProgress(100, 'Complete!', 'All designs generated successfully');
-                    showDownload(data.downloadUrl, data.batchId);
-                    break;
-
-                case 'error':
-                    showError(data.message);
-                    break;
+                const payload = dataLines.join('\n');
+                try {
+                    const parsed = JSON.parse(payload);
+                    handleProgress(parsed);
+                } catch (error) {
+                    console.warn('Failed to parse SSE payload:', payload, error);
+                }
             }
-        }
 
-        function updateProgress(percent, title, detail) {
-            progressBar.style.width = percent + '%';
-            progressBar.setAttribute('aria-valuenow', percent);
-            progressBar.textContent = Math.round(percent) + '%';
-            progressTitle.textContent = title;
-            progressDetail.textContent = detail;
-        }
+            function handleProgress(data) {
+                if (!data || !data.status) {
+                    return;
+                }
 
-        function displayPrompts(prompts) {
-            promptsContainer.innerHTML = `
-                <div class="prompt-list">
-                    <h6 class="mb-3"><i class="bi bi-list-ul"></i> Generated Prompts:</h6>
-                    ${prompts.map((prompt, i) => `
-                        <div class="prompt-item">
-                            <strong>${i + 1}.</strong> ${prompt}
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-        }
+                switch (data.status) {
+                    case 'generating_prompts':
+                        updateProgress(6, 'Generating prompts…', `Using ${data.model || state.currentRunConfig.textModel}`);
+                        updateProgressMeta();
+                        break;
 
-        function showDownload(url, batchId) {
-            progressSection.style.display = 'none';
-            downloadSection.style.display = 'block';
-            downloadBtn.href = url;
-            generateBtn.disabled = false;
-        }
+                    case 'reference_context':
+                        displayReferenceContext(data);
+                        break;
 
-        function showError(message) {
-            progressSection.style.display = 'none';
-            errorSection.classList.remove('d-none');
-            errorMessage.textContent = message;
-            generateBtn.disabled = false;
-        }
+                    case 'visual_inspiration':
+                        displayVisualInspirationContext(data);
+                        break;
+
+                    case 'prompt_context':
+                        displayContext(data.contextNotes, data.selectedStyles);
+                        break;
+
+                    case 'prompts_stream':
+                        handlePromptStream(data);
+                        updateProgress(12, 'Streaming prompt output…', 'Receiving structured prompt JSON');
+                        break;
+
+                    case 'prompts_generated':
+                        state.promptStreamBuffer = '';
+                        if (Array.isArray(data.prompts)) {
+                            displayPrompts(data.prompts);
+                        }
+                        updateProgress(22, 'Prompts ready', `Crafted ${data.prompts?.length || state.totalImagesExpected} concepts`);
+                        displayContext(data.contextNotes, data.selectedStyles);
+                        if (Number.isFinite(data.promptDurationMs)) {
+                            updateProgressMeta([`Prompt time: ${formatDurationMs(data.promptDurationMs)}`]);
+                        }
+                        break;
+
+                    case 'image_started':
+                        handleImageStarted(data);
+                        break;
+
+                    case 'image_completed':
+                        handleImageCompleted(data);
+                        break;
+
+                    case 'saving':
+                        updateProgress(80, 'Saving designs…', 'Writing prompts, metadata, and styles');
+                        break;
+
+                    case 'downloading':
+                        handleDownloading(data);
+                        break;
+
+                    case 'complete':
+                        finalizeSuccess(data);
+                        break;
+
+                    case 'error':
+                        showError(data.message || 'Generation failed');
+                        break;
+
+                    default:
+                        console.debug('Unhandled progress event:', data);
+                }
+            }
+
+            function handlePromptStream(data) {
+                state.promptStreamBuffer = data.accumulated || (state.promptStreamBuffer + (data.chunk || ''));
+                if (!state.promptStreamBuffer) {
+                    return;
+                }
+
+                elements.promptStreamContainer.classList.remove('d-none');
+                elements.promptStream.textContent = state.promptStreamBuffer;
+                elements.promptStream.scrollTop = elements.promptStream.scrollHeight;
+            }
+
+            function handleImageStarted(data) {
+                const total = data.total || state.totalImagesExpected || 1;
+                const current = data.current || 1;
+                state.totalImagesExpected = total;
+
+                ensureImageStatsContainer();
+
+                const entry = getOrCreateImageStat(current, data.prompt);
+                entry.statusEl.innerHTML = '<span class="spinner-border spinner-border-sm text-primary me-1"></span>Generating…';
+                entry.wrapper.classList.remove('text-success', 'text-danger');
+
+                const percent = 22 + ((Math.max(0, current - 1) / total) * 55);
+                updateProgress(percent, `Generating image ${current}/${total}…`, data.message || `Using ${data.model || state.currentRunConfig.imageModel}`);
+                updateImageProgressCounter(current);
+            }
+
+            function handleImageCompleted(data) {
+                const total = data.total || state.totalImagesExpected || 1;
+                const current = data.current || 1;
+                state.totalImagesExpected = total;
+                state.completedImages = Math.max(state.completedImages, current);
+
+                ensureImageStatsContainer();
+
+                const entry = getOrCreateImageStat(current, data.prompt);
+                entry.statusEl.textContent = `Completed in ${formatDurationMs(data.generationDurationMs)}`;
+                entry.wrapper.classList.add('text-success');
+                if (data.revisedPrompt && data.revisedPrompt !== entry.promptEl.dataset.originalPrompt) {
+                    entry.revisedEl.innerHTML = `<strong>Revised prompt:</strong> ${escapeHtml(data.revisedPrompt)}`;
+                }
+
+                const percent = 22 + ((current / total) * 55);
+                updateProgress(percent, `Generated image ${current}/${total}`, data.message || 'Image ready');
+                updateImageProgressCounter(current + 1);
+            }
+
+            function handleDownloading(data) {
+                ensureImageStatsContainer();
+                const total = data.total || state.totalImagesExpected || 1;
+                const current = data.current || 1;
+                const percent = 80 + ((current / total) * 15);
+                updateProgress(percent, 'Downloading assets…', `Saving image ${current} of ${total}`);
+            }
+
+            function finalizeSuccess(data) {
+                state.runActive = false;
+                stopTimer();
+                setGeneratingState(false);
+                updateProgress(100, 'Complete!', 'All designs generated successfully');
+
+                if (Array.isArray(data.imageStats) && data.imageStats.length) {
+                    data.imageStats.forEach(stat => {
+                        const entry = getOrCreateImageStat(stat.index, stat.prompt);
+                        entry.statusEl.textContent = `Completed in ${formatDurationMs(stat.generationDurationMs)}`;
+                        if (stat.revisedPrompt && stat.revisedPrompt !== entry.promptEl.dataset.originalPrompt) {
+                            entry.revisedEl.innerHTML = `<strong>Revised prompt:</strong> ${escapeHtml(stat.revisedPrompt)}`;
+                        }
+                    });
+                    updateImageProgressCounter(state.totalImagesExpected + 1);
+                }
+
+                renderPromptsSummaryIfMissing(data.prompts);
+
+                const summaryParts = [];
+                if (data.models?.text) summaryParts.push(`Prompts: ${data.models.text}`);
+                if (data.models?.image) summaryParts.push(`Images: ${data.models.image}`);
+                if (data.imagesPerTheme) summaryParts.push(`${data.imagesPerTheme} images`);
+                if (data.imageSettings?.size) summaryParts.push(`Size: ${data.imageSettings.size}`);
+                if (data.imageSettings?.quality) summaryParts.push(`Quality: ${data.imageSettings.quality}`);
+                if (Number.isFinite(data.promptDurationMs)) summaryParts.push(`Prompts in ${formatDurationMs(data.promptDurationMs)}`);
+                if (Number.isFinite(data.totalDurationMs)) summaryParts.push(`Total ${formatDurationMs(data.totalDurationMs)}`);
+
+                elements.downloadHeadline.textContent = `Design batch ready for "${state.currentRunConfig.theme}"`; 
+                elements.generationSummary.textContent = summaryParts.join(' · ');
+                elements.downloadBtn.href = data.downloadUrl || '#';
+                elements.downloadSection.style.display = 'block';
+                elements.progressSection.style.display = 'none';
+
+                if (data.contextNotes || (Array.isArray(data.stylesApplied) && data.stylesApplied.length)) {
+                    displayContext(data.contextNotes, data.stylesApplied);
+                }
+            }
+
+            function renderPromptsSummaryIfMissing(prompts) {
+                if (elements.promptsContainer.innerHTML.trim() || !Array.isArray(prompts) || !prompts.length) {
+                    return;
+                }
+                displayPrompts(prompts);
+            }
+
+            function resetRunState() {
+                state.promptStreamBuffer = '';
+                state.readerBuffer = '';
+                state.imageStatItems.clear();
+                state.completedImages = 0;
+                state.totalImagesExpected = parseInt(elements.imagesPerThemeSelect.value, 10) || state.configDefaults.imagesPerTheme;
+
+                elements.progressSection.style.display = 'block';
+                elements.downloadSection.style.display = 'none';
+                elements.errorSection.classList.add('d-none');
+                elements.promptsContainer.innerHTML = '';
+                elements.contextContainer.innerHTML = '';
+                elements.contextContainer.style.display = 'none';
+                elements.promptStreamContainer.classList.add('d-none');
+                elements.promptStream.textContent = '';
+                elements.imageStatsContainer.classList.add('d-none');
+                elements.imageStatsList.innerHTML = '';
+                elements.imageProgressCounter.textContent = '';
+                elements.generationSummary.textContent = '';
+                elements.downloadBtn.href = '#';
+                elements.downloadHeadline.textContent = 'Your designs are ready for your t-shirt design program!';
+
+                updateProgress(0, 'Initializing…', '');
+                updateGenerateButtonLabel();
+            }
+
+            function setGeneratingState(isGenerating) {
+                elements.generateBtn.disabled = isGenerating;
+                elements.themeInput.disabled = isGenerating;
+                elements.generateVariationsToggle.disabled = isGenerating;
+                elements.textModelSelect.disabled = isGenerating;
+                elements.imageModelSelect.disabled = isGenerating;
+                elements.imagesPerThemeSelect.disabled = isGenerating;
+                elements.imageSizeSelect.disabled = isGenerating;
+                elements.imageQualitySelect.disabled = isGenerating;
+                elements.enableContextResearchToggle.disabled = isGenerating;
+
+                elements.generateBtnLabel.textContent = isGenerating
+                    ? 'Generating…'
+                    : `Generate ${elements.imagesPerThemeSelect.value || state.configDefaults.imagesPerTheme} Designs`;
+            }
+
+            function startTimer() {
+                stopTimer();
+                state.runStartedAt = Date.now();
+                elements.timerDisplay.textContent = '00:00';
+                state.timerInterval = setInterval(() => {
+                    const elapsed = Date.now() - state.runStartedAt;
+                    elements.timerDisplay.textContent = formatTimer(elapsed);
+                }, 500);
+            }
+
+            function stopTimer() {
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                    state.timerInterval = null;
+                }
+                if (state.runStartedAt) {
+                    elements.timerDisplay.textContent = formatTimer(Date.now() - state.runStartedAt);
+                }
+            }
+
+            function updateProgress(percent, title, detail) {
+                const clamped = Math.min(100, Math.max(0, percent));
+                elements.progressBar.style.width = `${clamped}%`;
+                elements.progressBar.setAttribute('aria-valuenow', String(clamped));
+                elements.progressBar.textContent = `${Math.round(clamped)}%`;
+                elements.progressTitle.textContent = title;
+                elements.progressDetail.textContent = detail || '';
+            }
+
+            function displayPrompts(prompts) {
+                elements.promptsContainer.innerHTML = `
+                    <div class="prompt-list">
+                        <h6 class="mb-3"><i class="bi bi-list-ul"></i> Generated Prompts:</h6>
+                        ${prompts.map((prompt, index) => `
+                            <div class="prompt-item">
+                                <strong>${index + 1}.</strong> ${escapeHtml(prompt)}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            function displayReferenceContext(data) {
+                if (!data || !data.referenceSetId) return;
+
+                let html = '<div class="card border-primary mb-3"><div class="card-header bg-primary text-white"><i class="bi bi-images me-2"></i>Reference Context Applied</div><div class="card-body small">';
+
+                if (data.combinedInsights) {
+                    const insights = data.combinedInsights;
+                    
+                    if (insights.boardSummary) {
+                        html += `<p class="mb-2"><strong>Board Summary:</strong> ${escapeHtml(insights.boardSummary)}</p>`;
+                    }
+
+                    if (Array.isArray(insights.recurringCharacters) && insights.recurringCharacters.length) {
+                        html += `<p class="mb-2"><strong>Recurring Characters:</strong> ${insights.recurringCharacters.map(c => escapeHtml(c)).join(', ')}</p>`;
+                    }
+
+                    if (Array.isArray(insights.styleDirectives) && insights.styleDirectives.length) {
+                        html += `<p class="mb-2"><strong>Style Directives:</strong> ${insights.styleDirectives.map(d => escapeHtml(d)).join('; ')}</p>`;
+                    }
+                }
+
+                if (data.manualNotes) {
+                    html += `<p class="mb-0"><strong>Manual Notes:</strong> ${escapeHtml(data.manualNotes)}</p>`;
+                }
+
+                html += '</div></div>';
+                elements.contextContainer.innerHTML += html;
+                elements.contextContainer.style.display = 'block';
+            }
+
+            function displayVisualInspirationContext(data) {
+                if (!data || !data.inspiration) return;
+
+                const inspiration = data.inspiration;
+                let html = '<div class="card border-info mb-3"><div class="card-header bg-info text-white"><i class="bi bi-search me-2"></i>Visual Inspiration Applied</div><div class="card-body small">';
+
+                if (inspiration.boardSummary) {
+                    html += `<p class="mb-2"><strong>Summary:</strong> ${escapeHtml(inspiration.boardSummary)}</p>`;
+                }
+
+                if (Array.isArray(inspiration.keywords) && inspiration.keywords.length) {
+                    html += `<p class="mb-0"><strong>Keywords:</strong> ${inspiration.keywords.map(k => escapeHtml(k)).join(', ')}</p>`;
+                }
+
+                html += '</div></div>';
+                elements.contextContainer.innerHTML += html;
+                elements.contextContainer.style.display = 'block';
+            }
+
+            function ensureImageStatsContainer() {
+                elements.imageStatsContainer.classList.remove('d-none');
+            }
+
+            function getOrCreateImageStat(index, prompt) {
+                if (state.imageStatItems.has(index)) {
+                    return state.imageStatItems.get(index);
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'border-bottom pb-2 mb-2';
+
+                const header = document.createElement('div');
+                header.className = 'd-flex justify-content-between align-items-center';
+                header.innerHTML = `<div class="fw-semibold">Image ${index}</div><div class="text-muted small" data-role="status">Queued…</div>`;
+
+                const promptEl = document.createElement('div');
+                promptEl.className = 'small mt-1 text-muted';
+                promptEl.dataset.originalPrompt = prompt || '';
+                promptEl.innerHTML = `<strong>Prompt:</strong> ${escapeHtml(prompt || '')}`;
+
+                const revisedEl = document.createElement('div');
+                revisedEl.className = 'small mt-1 text-muted';
+
+                wrapper.appendChild(header);
+                wrapper.appendChild(promptEl);
+                wrapper.appendChild(revisedEl);
+
+                elements.imageStatsList.appendChild(wrapper);
+
+                const statusEl = header.querySelector('[data-role="status"]');
+                const entry = { wrapper, statusEl, promptEl, revisedEl };
+                state.imageStatItems.set(index, entry);
+                return entry;
+            }
+
+            function updateImageProgressCounter(current) {
+                if (!state.totalImagesExpected) {
+                    elements.imageProgressCounter.textContent = '';
+                    return;
+                }
+
+                const completed = Math.min(state.completedImages, state.totalImagesExpected);
+                const parts = [`${completed}/${state.totalImagesExpected} complete`];
+                if (current && current <= state.totalImagesExpected) {
+                    parts.push(`Working on ${current}/${state.totalImagesExpected}`);
+                }
+
+                elements.imageProgressCounter.textContent = parts.join(' · ');
+            }
+
+            function updateModelSummary() {
+                const summaryParts = [
+                    `Prompts: ${elements.textModelSelect.value}`,
+                    `Images: ${elements.imageModelSelect.value}`,
+                    `Count: ${elements.imagesPerThemeSelect.value}`,
+                    `Size: ${elements.imageSizeSelect.value}`,
+                    `Quality: ${elements.imageQualitySelect.value}`,
+                    `Context: ${elements.enableContextResearchToggle.checked ? 'On' : 'Off'}`
+                ];
+                elements.modelSummary.textContent = summaryParts.join(' · ');
+            }
+
+            function updateProgressMeta(extra = []) {
+                const parts = [
+                    state.currentRunConfig.theme ? `Theme: "${state.currentRunConfig.theme}"` : null,
+                    `Images: ${state.currentRunConfig.imagesPerTheme}`,
+                    `Size: ${state.currentRunConfig.imageSize}`,
+                    `Quality: ${state.currentRunConfig.imageQuality}`,
+                    `Variations: ${state.currentRunConfig.generateVariations ? 'On' : 'Off'}`,
+                    `Prompts: ${state.currentRunConfig.textModel}`,
+                    `Image model: ${state.currentRunConfig.imageModel}`,
+                    `Context: ${state.currentRunConfig.enableContextResearch ? 'On' : 'Off'}`
+                ].filter(Boolean);
+
+                const merged = parts.concat(extra).filter(Boolean);
+                elements.progressMeta.textContent = merged.join(' · ');
+            }
+
+            function updateGenerateButtonLabel() {
+                const count = elements.imagesPerThemeSelect.value || state.configDefaults.imagesPerTheme;
+                elements.generateBtnLabel.textContent = `Generate ${count} Designs`;
+            }
+
+            function displayContext(notes, styles) {
+                const hasNotes = Boolean(notes);
+                const hasStyles = Array.isArray(styles) && styles.length;
+
+                if (!hasNotes && !hasStyles) {
+                    elements.contextContainer.innerHTML = '';
+                    elements.contextContainer.style.display = 'none';
+                    return;
+                }
+
+                const stylesMarkup = hasStyles
+                    ? `<div class="mt-2"><strong>Styles applied:</strong> ${styles.map(escapeHtml).join(', ')}</div>`
+                    : '';
+
+                const notesMarkup = hasNotes
+                    ? `<div><strong>Context research:</strong><br>${escapeHtml(notes).replace(/\n/g, '<br>')}</div>`
+                    : '';
+
+                elements.contextContainer.innerHTML = `
+                    <div class="alert alert-secondary mb-0">
+                        ${notesMarkup}
+                        ${stylesMarkup}
+                    </div>
+                `;
+                elements.contextContainer.style.display = 'block';
+            }
+
+            function showError(message) {
+                state.runActive = false;
+                stopTimer();
+                setGeneratingState(false);
+                elements.progressSection.style.display = 'none';
+                elements.downloadSection.style.display = 'none';
+                elements.errorSection.classList.remove('d-none');
+                elements.errorMessage.textContent = message || 'Something went wrong';
+            }
+
+            function escapeHtml(text = '') {
+                return String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function formatDurationMs(ms) {
+                if (!Number.isFinite(ms)) return '—';
+                if (ms < 1000) return `${ms.toFixed(0)} ms`;
+                return `${(ms / 1000).toFixed(2)} s`;
+            }
+
+            function formatTimer(ms) {
+                const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+                const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const seconds = String(totalSeconds % 60).padStart(2, '0');
+                return `${minutes}:${seconds}`;
+            }
+
+            async function safeJson(response) {
+                try {
+                    return await response.json();
+                } catch (_) {
+                    return null;
+                }
+            }
+        })();
     </script>
 </body>
 </html>

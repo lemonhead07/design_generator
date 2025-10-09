@@ -1,12 +1,17 @@
 # Update Log - 2025-10-05
 
-## Changes Applied
+## Latest Adjustment (post-release)
+- Adopted `gpt-image-1` for image generation via the Images API, retaining compatibility with `dall-e-3` via environment override
+- Documented optional `IMAGE_RESPONSE_FORMAT` to handle URL vs. base64 responses
+- Updated UI and docs to reference GPT-5 + GPT-image-1 pair explicitly
+
+## Changes Applied (earlier correction)
 
 ### 1. Model Configuration (CORRECTED)
 - **GPT Model**: Using `gpt-5` for prompt generation (via Chat Completions API)
 - **Image Model**: Using `dall-e-3` for image generation (via Images API)
 - **Temperature**: Removed (GPT-5 only supports default value of 1)
-- **Note**: Previously attempted to use "gpt-image-1" which does not exist. Corrected to use DALL-E 3, which is OpenAI's official image generation model.
+- **Historical Note**: Earlier in the day the OpenAI Images API did not expose "gpt-image-1". We temporarily switched to DALL-E 3 until the new model became available.
 
 ### 2. Transparent Background Optimization
 - Enhanced prompts to explicitly request transparent backgrounds
@@ -27,7 +32,7 @@
 
 ## Current Stack
 - **Prompt Generation**: GPT-5 (Chat Completions API)
-- **Image Generation**: DALL-E 3 (Images API)
+- **Image Generation**: GPT-image-1 (Images API) — set `IMAGE_MODEL=dall-e-3` to opt into the historical flow
 - **Output**: 10x transparent background PNG images (1024x1792)
 - **Format**: SVG-style graphics ready for t-shirt design software
 

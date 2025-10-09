@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation Stats - AI T-Shirt Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .metric-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: #6c757d;
+        }
+        table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.08);
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(118, 75, 162, 0.12);
+            color: #5a2d78;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.3rem;
+        }
+        .empty-state {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        .refresh-btn:hover {
+            opacity: 0.92;
+            color: white;
+        }
+        .table-responsive {
+            max-height: 60vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="mb-3"><i class="bi bi-graph-up-arrow"></i> Generation Stats Dashboard</h1>
+            <p class="mb-2">Track model choices, timings, and throughput for every batch you generate.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/" class="nav-link d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left-circle-fill me-2"></i> Back to Generator
+                </a>
+                <span class="text-muted">·</span>
+                <a href="/gallery" class="nav-link d-inline-flex align-items-center">
+                    <i class="bi bi-grid-3x3-gap-fill me-2"></i> View Gallery
+                </a>
+            </div>
+        </div>
+
+        <div class="stats-card mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="limitSelect" class="fw-semibold"><i class="bi bi-filter"></i> Show last</label>
+                    <select id="limitSelect" class="form-select form-select-sm" style="width: auto;">
+                        <option value="25">25 runs</option>
+                        <option value="50" selected>50 runs</option>
+                        <option value="100">100 runs</option>
+                        <option value="200">200 runs</option>
+                    </select>
+                </div>
+                <div class="text-muted small" id="lastUpdated">Last updated: –</div>
+                <button id="refreshBtn" class="btn refresh-btn btn-sm">
+                    <i class="bi bi-arrow-repeat"></i> Refresh
+                </button>
+            </div>
+
+            <div class="row g-3" id="metricsRow">
+                <div class="col-md-3 col-sm-6">
+                    <div class="p-3 border rounded-4 h-100 bg-light">
+                        <div class="metric-label">Total Runs</div>
+                        <div class="metric-value" id="metricTotalRuns">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="p-3 border rounded-4 h-100 bg-light">
+                        <div class="metric-label">Avg Total Time</div>
+                        <div class="metric-value" id="metricAvgTotal">0.00s</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="p-3 border rounded-4 h-100 bg-light">
+                        <div class="metric-label">Avg Prompt Time</div>
+                        <div class="metric-value" id="metricAvgPrompt">0.00s</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="p-3 border rounded-4 h-100 bg-light">
+                        <div class="metric-label">Images per Run</div>
+                        <div class="metric-value" id="metricAvgImages">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tableWrapper" class="stats-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light position-sticky top-0">
+                        <tr>
+                            <th scope="col">Run</th>
+                            <th scope="col">Theme</th>
+                            <th scope="col">Models</th>
+                            <th scope="col">Variations</th>
+                            <th scope="col">Images</th>
+                            <th scope="col">Timing</th>
+                            <th scope="col">Context</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="bi bi-bar-chart-line fs-1 mb-3 text-primary"></i>
+            <h4>No stats recorded yet</h4>
+            <p class="text-muted">Generate your first batch to start tracking performance metrics.</p>
+            <a href="/" class="btn refresh-btn">
+                <i class="bi bi-stars"></i> Generate a Batch
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const limitSelect = document.getElementById('limitSelect');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const lastUpdated = document.getElementById('lastUpdated');
+        const metricTotalRuns = document.getElementById('metricTotalRuns');
+        const metricAvgTotal = document.getElementById('metricAvgTotal');
+        const metricAvgPrompt = document.getElementById('metricAvgPrompt');
+        const metricAvgImages = document.getElementById('metricAvgImages');
+        const statsTableBody = document.getElementById('statsTableBody');
+        const tableWrapper = document.getElementById('tableWrapper');
+        const emptyState = document.getElementById('emptyState');
+
+        limitSelect.addEventListener('change', loadStats);
+        refreshBtn.addEventListener('click', loadStats);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+        });
+
+        function formatDuration(ms) {
+            if (!Number.isFinite(ms)) return '–';
+            if (ms < 1000) return `${ms.toFixed(0)}ms`;
+            return `${(ms / 1000).toFixed(2)}s`;
+        }
+
+        function formatTimestamp(ts) {
+            if (!ts) return '–';
+            const date = new Date(ts);
+            if (Number.isNaN(date.getTime())) return ts;
+            return date.toLocaleString();
+        }
+
+        async function loadStats() {
+            const limit = parseInt(limitSelect.value, 10) || 50;
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+
+            try {
+                const response = await fetch(`/api/stats?limit=${limit}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load stats');
+                }
+                const data = await response.json();
+                const stats = Array.isArray(data.stats) ? data.stats : [];
+                updateView(stats);
+                lastUpdated.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                alert('Failed to load stats history. Please try again later.');
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Refresh';
+            }
+        }
+
+        function updateView(stats) {
+            if (!stats.length) {
+                tableWrapper.style.display = 'none';
+                emptyState.style.display = 'block';
+                metricTotalRuns.textContent = '0';
+                metricAvgTotal.textContent = '0.00s';
+                metricAvgPrompt.textContent = '0.00s';
+                metricAvgImages.textContent = '0';
+                statsTableBody.innerHTML = '';
+                return;
+            }
+
+            tableWrapper.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            metricTotalRuns.textContent = stats.length;
+
+            const avg = (arr, getter) => {
+                if (!arr.length) return 0;
+                const sum = arr.reduce((acc, item) => acc + (getter(item) || 0), 0);
+                return sum / arr.length;
+            };
+
+            const avgTotal = avg(stats, stat => stat.durations?.total);
+            const avgPrompt = avg(stats, stat => stat.durations?.prompt);
+            const avgImages = avg(stats, stat => stat.imagesPerTheme);
+
+            metricAvgTotal.textContent = formatDuration(avgTotal);
+            metricAvgPrompt.textContent = formatDuration(avgPrompt);
+            metricAvgImages.textContent = avgImages.toFixed(1);
+
+            statsTableBody.innerHTML = stats.map((stat, index) => {
+                const models = stat.models || {};
+                const imageSettings = stat.imageSettings || {};
+                const ctx = stat.context || {};
+                const imageStats = Array.isArray(stat.imageStats) ? stat.imageStats : [];
+
+                const avgImageTime = imageStats.length
+                    ? formatDuration(imageStats.reduce((acc, item) => acc + (item.generationDurationMs || 0), 0) / imageStats.length)
+                    : '–';
+
+                const imageSettingsTags = [
+                    imageSettings.size ? `<span class="tag"><i class="bi bi-aspect-ratio me-1"></i>${imageSettings.size}</span>` : '',
+                    imageSettings.quality ? `<span class="tag"><i class="bi bi-magic me-1"></i>${imageSettings.quality}</span>` : ''
+                ].filter(Boolean).join('');
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">#${stats.length - index}</div>
+                            <div class="text-muted small">${formatTimestamp(stat.timestamp)}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">${escapeHtml(stat.theme || '–')}</div>
+                            <div class="text-muted small">${imageSettingsTags || '—'}</div>
+                        </td>
+                        <td class="small">
+                            ${models.text ? `<div><strong>Prompts:</strong> ${escapeHtml(models.text)}</div>` : ''}
+                            ${models.image ? `<div><strong>Images:</strong> ${escapeHtml(models.image)}</div>` : ''}
+                            ${models.context && ctx.enabled ? `<div><strong>Context:</strong> ${escapeHtml(models.context)}</div>` : ''}
+                        </td>
+                        <td>
+                            <span class="badge ${stat.generateVariations ? 'bg-success' : 'bg-secondary'}">${stat.generateVariations ? 'Yes' : 'No'}</span>
+                        </td>
+                        <td>
+                            <div><i class="bi bi-collection me-1"></i>${stat.imagesPerTheme || '–'} images</div>
+                            <div class="text-muted small">Avg image: ${avgImageTime}</div>
+                        </td>
+                        <td>
+                            <div><strong>Total:</strong> ${formatDuration(stat.durations?.total)}</div>
+                            <div class="text-muted small">Prompt: ${formatDuration(stat.durations?.prompt)}</div>
+                        </td>
+                        <td class="small">
+                            ${ctx.enabled ? `<div class="text-success"><i class="bi bi-check-circle me-1"></i>Enabled</div>` : '<div class="text-muted"><i class="bi bi-x-circle me-1"></i>Off</div>'}
+                            ${stat.stylesApplied && stat.stylesApplied.length ? `<div class="text-muted">Styles: ${stat.stylesApplied.map(escapeHtml).join(', ')}</div>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text = '') {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

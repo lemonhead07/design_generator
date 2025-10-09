@@ -22,7 +22,7 @@ if [ ! -f ".env" ]; then
 fi
 
 # Create required directories
-mkdir -p generated zips
+mkdir -p generated zips uploads
 
 # Start the server
 echo "Starting server..."

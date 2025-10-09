@@ -19,7 +19,7 @@ async function ensureGeneratedDir() {
 /**
  * Save a batch of designs
  */
-async function saveBatch(theme, designs, hasVariations) {
+async function saveBatch(theme, designs, hasVariations, extras = {}) {
   await ensureGeneratedDir();
 
   // Create batch ID
@@ -42,7 +42,8 @@ async function saveBatch(theme, designs, hasVariations) {
       originalPrompt: d.originalPrompt,
       revisedPrompt: d.revisedPrompt,
       filename: `design_${String(i + 1).padStart(2, '0')}.png`
-    }))
+    })),
+    ...extras
   };
 
   const metadataPath = path.join(batchDir, 'metadata.json');
